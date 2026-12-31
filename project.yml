@@ -1,14 +1,67 @@
 name: DailyMicroJournal
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
 targets:
   DailyMicroJournal:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
     sources: [DailyMicroJournal]
+    info:
+      path: DailyMicroJournal/Info.plist
+      properties:
+        CFBundleDisplayName: Moment
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The diary on its paper colour, which the splash screen then animates from.
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: SplashDiary
+        UIAppFonts:
+          - DMSans-Regular.ttf
+          - DMSans-Medium.ttf
+          - DMSans-SemiBold.ttf
+          - DMSans-Bold.ttf
+        NSCameraUsageDescription: Take a photo or video to add to your memory.
+        NSPhotoLibraryUsageDescription: Choose photos and videos to add to your memories. They stay on this iPhone.
+        # The gallery has its own button for choosing more, so iOS need not ask again on each launch.
+        PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
+        NSMicrophoneUsageDescription: Record your voice, to turn it into text or as the sound of a video.
+        NSSpeechRecognitionUsageDescription: Your words are turned into text on this iPhone. The audio is not sent anywhere.
+        NSFaceIDUsageDescription: Open your journal with Face ID.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.alphaved.DailyMicroJournal
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+  DailyMicroJournalTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [DailyMicroJournalTests]
+    dependencies:
+      - target: DailyMicroJournal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alphaved.DailyMicroJournalTests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  DailyMicroJournal:
+    build:
+      targets:
+        DailyMicroJournal: all
+        DailyMicroJournalTests: [test]
+    test:
+      targets: [DailyMicroJournalTests]
