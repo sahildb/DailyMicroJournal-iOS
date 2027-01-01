@@ -105,7 +105,7 @@ private enum PrivacyCover {
 /// The navigation bar and tab bar in the app's own type.
 enum Appearance {
     static func setUpBars() {
-        guard let title = UIFont(name: "DMSans-SemiBold", size: 18),
+        guard let title = UIFont(name: "DMSans-SemiBold", size: 24),
               let tab = UIFont(name: "DMSans-Medium", size: 11) else { return }
         UINavigationBar.appearance().titleTextAttributes = [.font: title]
         UITabBarItem.appearance().setTitleTextAttributes([.font: tab], for: .normal)

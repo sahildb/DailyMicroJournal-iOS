@@ -10,7 +10,7 @@ extension Color {
 /// The space between every screen's content and its side edges.
 let screenPadding: CGFloat = 15
 
-/// Sage green on warm cream, or one of the other themes. Beyond these, only the moods and the delete
+/// Warm sand on cream, or one of the other themes. Beyond these, only the moods and the delete
 /// action have colour.
 struct Palette {
     var accent: Color
@@ -53,9 +53,9 @@ extension ColorTheme {
         }
         switch (self, dark) {
         case (.warmCream, false):
-            return light(0x536344, 0xE7EDE1, 0x30352F, 0xF8F5EF, 0xF1EFE8, 0xEAE7DF, 0xA9B9A0, 0x273422)
+            return light(0x7D6236, 0xF2E9D6, 0x35302A, 0xF8F5EF, 0xF3EEE4, 0xECE5D8, 0xC2B08C, 0x3A2E17)
         case (.warmCream, true):
-            return night(0xB7C9A7, 0x273422, 0x2E3928, 0x121410, 0x1C1F19, 0x272B23, 0x33382E, 0xA9B9A0, 0x273422)
+            return night(0xE3CFA6, 0x3A2E17, 0x3D3421, 0x15130E, 0x201D16, 0x2C281F, 0x3B362A, 0xC2B08C, 0x3A2E17)
         case (.softSage, false):
             return light(0x42513C, 0xE1F5D7, 0x232E20, 0xF3F9EF, 0xEBF4E6, 0xDFEBD8, 0x9FB097, 0x232E20)
         case (.softSage, true):
@@ -75,7 +75,7 @@ extension ColorTheme {
     /// A theme's little picture in the picker, in its light colours whatever the app is showing.
     var sample: (panel: Color, bar: Color, title: Color, text: Color) {
         switch self {
-        case .warmCream: (Color(rgb: 0xF7F4ED), Color(rgb: 0x9FB097), Color(rgb: 0x32312C), Color(rgb: 0xADA090))
+        case .warmCream: (Color(rgb: 0xF7F4ED), Color(rgb: 0xC2B08C), Color(rgb: 0x32312C), Color(rgb: 0xADA090))
         case .softSage: (Color(rgb: 0xE1F5D7), Color(rgb: 0x42513C), Color(rgb: 0x232E20), Color(rgb: 0x9FB097))
         case .blushPink: (Color(rgb: 0xFEEBE7), Color(rgb: 0xD7B2AD), Color(rgb: 0x392624), Color(rgb: 0xD7B2AD))
         case .lavender: (Color(rgb: 0xF4EBFE), Color(rgb: 0xC1B7D3), Color(rgb: 0x2D2838), Color(rgb: 0xC1B7D3))

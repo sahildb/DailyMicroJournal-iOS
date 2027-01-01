@@ -31,8 +31,7 @@ struct ThemeView: View {
             .padding(.vertical, 16)
         }
         .page(palette)
-        .navigationTitle("Theme selection")
-        .navigationBarTitleDisplayMode(.inline)
+        .screenHeader("Theme selection") { router.pop() }
         .sensoryFeedback(.selection, trigger: picked)
     }
 

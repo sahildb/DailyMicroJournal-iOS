@@ -100,7 +100,7 @@ private struct TodayCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Image(systemName: "book")
+                Icon("ic_open_book", size: 16)
                 Text("TODAY'S LITTLE MOMENT").tracking(0.5)
             }
             .font(.label)

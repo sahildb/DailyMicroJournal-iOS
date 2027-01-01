@@ -67,11 +67,8 @@ struct InsightsView: View {
                     }
                 }
                 section("Mood trends") {
-                    Picker("Trend", selection: $monthly) {
-                        Text("Weekly").tag(false)
-                        Text("Monthly").tag(true)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(options: ["Weekly", "Monthly"], selected: monthly ? 1 : 0) { monthly = $0 == 1 }
+                } content: {
                     trendChart(trends(rated: rated, weekStart: weekStart, months: months))
                 }
                 section("Monthly writing activity") {
@@ -93,11 +90,10 @@ struct InsightsView: View {
 
     private func header(_ year: Int) -> some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Your little world").font(.screenTitle).accessibilityAddTraits(.isHeader)
-                Text("A look back at how you've been feeling.").foregroundStyle(palette.secondaryText)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text("Your little world")
+                .font(.screenTitle)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 period = 2
             } label: {
@@ -125,8 +121,18 @@ struct InsightsView: View {
     }
 
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        section(title, action: { EmptyView() }, content: content)
+    }
+
+    /// A card under its title, with `action` on the title's line.
+    private func section(_ title: String, @ViewBuilder action: () -> some View,
+                         @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.section).accessibilityAddTraits(.isHeader)
+            HStack(spacing: 8) {
+                Text(title).font(.section).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                action()
+            }
             content()
         }
         .padding(16)
@@ -242,5 +248,37 @@ struct InsightsView: View {
         }
         let best = order.max { (average(byWeekday[$0]!) ?? 0) < (average(byWeekday[$1]!) ?? 0) }
         return best.flatMap { byWeekday[$0]?.first?.day.weekdayName }
+    }
+}
+
+/// A small pill with one choice picked out, as on Android.
+private struct Segments: View {
+    let options: [String]
+    let selected: Int
+    let onSelect: (Int) -> Void
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(options.enumerated()), id: \.offset) { index, option in
+                Button {
+                    onSelect(index)
+                } label: {
+                    Text(option)
+                        .font(.dm(14, .medium, relativeTo: .subheadline))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(index == selected ? palette.card : .clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(index == selected ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(palette.linen, in: Capsule())
+        .fixedSize()
+        // Larger than this, it would leave the title no room.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }

@@ -74,14 +74,15 @@ struct MemoryTimelineView: View {
             AddButton { router.write(on: store.today, in: store) }
         }
         .page(palette)
-        .navigationTitle("Timeline")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
+        .screenHeader("Timeline") {
+            router.pop()
+        } actions: {
             Button {
                 router.push(.favorites)
             } label: {
-                Icon("ic_heart", size: 22)
+                Icon("ic_heart", size: 24).foregroundStyle(palette.text).disc(palette)
             }
+            .buttonStyle(.plain)
             .accessibilityLabel("Favorites")
         }
     }
@@ -162,6 +163,7 @@ private struct NoWiderThan: Layout {
 /// The memories marked with a heart.
 struct FavoritesView: View {
     @Environment(JournalStore.self) private var store
+    @Environment(Router.self) private var router
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -175,8 +177,7 @@ struct FavoritesView: View {
             }
         }
         .page(palette)
-        .navigationTitle("Favorites")
-        .navigationBarTitleDisplayMode(.inline)
+        .screenHeader("Favorites") { router.pop() }
     }
 }
 

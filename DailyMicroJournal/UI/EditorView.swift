@@ -29,12 +29,13 @@ struct EditorView: View {
             }
         }
         .page(palette)
-        .navigationTitle(model.editing ? (model.isNew ? "New Memory" : "Edit Memory") : "Memory")
-        .navigationBarTitleDisplayMode(.inline)
-        // The form asks before leaving, so it has its own way back and no swipe.
-        .navigationBarBackButtonHidden(model.editing)
-        .toolbarBackground(palette.page, for: .navigationBar)
-        .toolbar { toolbar }
+        // The form asks before leaving, so it does not swipe back.
+        .screenHeader(model.editing ? (model.isNew ? "New Memory" : "Edit Memory") : "Memory",
+                      swipes: !model.editing) {
+            if model.editing { leave() } else { router.pop() }
+        } actions: {
+            actions
+        }
         .alert("Save changes?", isPresented: $confirmLeave) {
             if model.canSave {
                 Button("Save") {
@@ -82,34 +83,28 @@ struct EditorView: View {
         }
     }
 
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        if model.editing {
-            ToolbarItem(placement: .topBarLeading) {
-                Button(action: leave) {
-                    Image(systemName: "chevron.backward").fontWeight(.semibold)
-                }
-                .accessibilityLabel("Back")
-            }
+    /// The buttons at the end of the header.
+    @ViewBuilder
+    private var actions: some View {
+        let favorite = model.draft.isFavorite
+        Button {
+            toaster.attempt { try model.toggleFavorite() }
+        } label: {
+            Icon(favorite ? "ic_heart_filled" : "ic_heart")
+                .foregroundStyle(favorite ? palette.accent : palette.secondaryText)
+                .disc(palette)
         }
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            let favorite = model.draft.isFavorite
-            Button {
-                toaster.attempt { try model.toggleFavorite() }
+        .buttonStyle(.plain)
+        .accessibilityLabel(favorite ? "Remove favorite" : "Mark as favorite")
+        if !model.editing {
+            Menu {
+                Button("Share memory", systemImage: "square.and.arrow.up") { sharing = true }
+                Button("Delete memory", systemImage: "trash", role: .destructive) { confirmDelete = true }
             } label: {
-                Icon(favorite ? "ic_heart_filled" : "ic_heart")
-                    .foregroundStyle(favorite ? palette.accent : palette.secondaryText)
+                Icon("ic_more_vert").foregroundStyle(palette.text).disc(palette)
             }
-            .accessibilityLabel(favorite ? "Remove favorite" : "Mark as favorite")
-            if !model.editing {
-                Menu {
-                    Button("Share memory", systemImage: "square.and.arrow.up") { sharing = true }
-                    Button("Delete memory", systemImage: "trash", role: .destructive) { confirmDelete = true }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                }
-                .accessibilityLabel("More options")
-            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("More options")
         }
     }
 

@@ -35,10 +35,110 @@ extension View {
             .background(palette.page.ignoresSafeArea())
     }
 
+    /// The disc behind an icon in a screen's header, as on Android.
+    func disc(_ palette: Palette) -> some View {
+        frame(width: 40, height: 40)
+            .background(palette.card, in: Circle())
+            .contentShape(Circle())
+    }
+
+    /// The top of a screen that can be left, as on Android: a round back button, the title, and any
+    /// actions. The app draws it itself, as the system's bar sets its buttons further in than the
+    /// page's margin. `swipes` is off where leaving has to ask first.
+    func screenHeader<Actions: View>(_ title: String, swipes: Bool = true, back: @escaping () -> Void,
+                                     @ViewBuilder actions: () -> Actions = { EmptyView() }) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) {
+            ScreenHeader(title: title, back: back, actions: actions())
+        }
+        .navigationTitle(title)
+        .toolbar(.hidden, for: .navigationBar)
+        .background(SwipeBack(allowed: swipes))
+    }
+
     /// For tab screens, which have no navigation bar: keeps scrolled content from under the clock.
     func statusBarBacking(_ color: Color) -> some View {
         safeAreaInset(edge: .top, spacing: 0) {
             Color.clear.frame(height: 0).background(color.ignoresSafeArea(edges: .top))
+        }
+    }
+}
+
+private struct ScreenHeader<Actions: View>: View {
+    let title: String
+    let back: () -> Void
+    let actions: Actions
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        ZStack {
+            // In the middle of the screen, however many buttons are at the sides.
+            Text(title)
+                .font(.screenTitle)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 48)
+                .accessibilityAddTraits(.isHeader)
+                // The buttons keep their size, so the title grows only so far.
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            HStack(spacing: 8) {
+                BackButton(action: back)
+                Spacer()
+                actions
+            }
+        }
+        .foregroundStyle(palette.text)
+        .padding(.horizontal, screenPadding)
+        .padding(.top, 2)
+        .padding(.bottom, 12)
+        .frame(maxWidth: 640)
+        .frame(maxWidth: .infinity)
+        .background(palette.page.ignoresSafeArea(edges: .top))
+    }
+}
+
+private struct BackButton: View {
+    let action: () -> Void
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Button(action: action) {
+            Icon("ic_arrow_back").foregroundStyle(palette.text).disc(palette)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Back")
+    }
+}
+
+/// Swiping in from the edge to go back, which the system turns off along with its own back button.
+private struct SwipeBack: UIViewControllerRepresentable {
+    let allowed: Bool
+
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+
+    func updateUIViewController(_ controller: Controller, context: Context) {
+        controller.allowed = allowed
+    }
+
+    final class Controller: UIViewController, UIGestureRecognizerDelegate {
+        var allowed = true
+        private weak var system: UIGestureRecognizerDelegate?
+
+        private var swipe: UIGestureRecognizer? { navigationController?.interactivePopGestureRecognizer }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let swipe, swipe.delegate !== self else { return }
+            system = swipe.delegate
+            swipe.delegate = self
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            if swipe?.delegate === self { swipe?.delegate = system }
+        }
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            allowed && (navigationController?.viewControllers.count ?? 0) > 1
         }
     }
 }

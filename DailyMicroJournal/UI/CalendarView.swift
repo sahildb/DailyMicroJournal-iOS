@@ -79,7 +79,7 @@ struct CalendarView: View {
 
     private var noMemory: some View {
         VStack(spacing: 8) {
-            Image(systemName: "leaf")
+            Icon("ic_sprout", size: 20)
                 .frame(width: 40, height: 40)
                 .background(palette.linen, in: Circle())
                 .accessibilityHidden(true)
